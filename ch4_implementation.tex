@@ -79,7 +79,8 @@ chain.
   %  RFDC-01, and from PL-11 to PL-06.]
   \centering
   \includegraphics[width=0.8\linewidth]{figures/ch4/ch4_sys_arch_block}
-  \caption{ANSpect transmit system block diagram.
+  \caption[ANSpect transmit system block diagram]%
+    {ANSpect transmit system block diagram.
            Thick solid lines: \ac{axi}-Stream data path.
            Thin solid lines: clock distribution
            (250\,MHz \ac{pl} fabric; 32.163\,MHz \ac{rfdc}
@@ -149,6 +150,8 @@ handing off to PS-03.
 
 \FloatBarrier
 \paragraph{Inputs and Outputs.}
+Table~\ref{tab:ps02_signals} lists the filesystem inputs, driver
+objects, and \ac{ddr} buffer output of \texttt{j83b\_tx\_chain()}.
 \leavevmode\par
 
 \begin{table}[!h]
@@ -215,7 +218,8 @@ Boot sequence steps followed are as per Figure~\ref{fig:ps02_boot}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.70\linewidth]{figures/ch4/ch4_ps02_boot_sequence}
-  \caption{PS-02 \texttt{j83b\_tx\_chain()} ten-step boot sequence.
+  \caption[PS-02 \texttt{j83b\_tx\_chain()} ten-step boot sequence]%
+    {PS-02 \texttt{j83b\_tx\_chain()} ten-step boot sequence.
            Steps~1--3 ordering is mandatory: \ac{rf} clocks must be
            programmed before the bitstream is loaded or the
            LMX2594 \acp{PLL} will not acquire
@@ -284,6 +288,12 @@ never takes effect during operation (Section~\ref{subsec:dac_tile228}).
 
 \FloatBarrier
 \paragraph{Verification.}
+No formal testbench exists; verification is performed via notebook
+execution on the \ac{rfsoc}~4x2~\cite{PYNQ_DOC}.
+Table~\ref{tab:ps02_checks} lists the seven hardware checks and their
+pass criteria.
+All seven checks passed on hardware with the input binary file
+(276{,}349 packets, 51{,}953{,}612~bytes).
 \leavevmode\par
 \begin{table}[!h]
   \caption{PS-02 hardware verification checks.}
@@ -319,11 +329,6 @@ never takes effect during operation (Section~\ref{subsec:dac_tile228}).
   \end{tabular}
 \end{table}
 \FloatBarrier
-
-No formal testbench exists; verification is performed via notebook
-execution on the \ac{rfsoc}~4x2~\cite{PYNQ_DOC}.
-All seven checks passed on hardware with the input binary file
-(276{,}349 packets, 51{,}953{,}612~bytes).
 
 %\clearpage
 
@@ -364,6 +369,8 @@ All \ac{dma} register access uses raw \ac{mmio}~\cite{AMD_PG021}.
 
 \FloatBarrier
 \paragraph{Inputs and Outputs.}
+Table~\ref{tab:ps03_signals} lists the buffer, address, and driver
+inputs of PS-03 and its cyclic stream output to PL-01.
 \leavevmode\par
 
 \begin{table}[!h]
@@ -378,8 +385,7 @@ All \ac{dma} register access uses raw \ac{mmio}~\cite{AMD_PG021}.
     \texttt{data\_buf}
       & in & \texttt{pynq.buffer}
       & \ac{ddr} transmit buffer from PS-02;
-        \texttt{np.uint8}, cacheable, flushed;
-        must remain allocated until \ac{dma} stop \\[2pt]
+        \texttt{np.uint8}, cacheable, flushed\\[2pt]
     \texttt{DATA\_PHYS}
       & in & \texttt{uint32}
       & \texttt{data\_buf.device\_address};
@@ -395,14 +401,12 @@ All \ac{dma} register access uses raw \ac{mmio}~\cite{AMD_PG021}.
         base address \texttt{VERIFY-ON-REBUILD} \\[2pt]
     \texttt{bd\_mem}
       & local & \texttt{pynq.buffer}
-      & \ac{bd} ring: 16~$\times$~\texttt{np.uint32},
-        \texttt{cacheable=False};
+      & \ac{bd} ring: 16~$\times$~\texttt{np.uint32};
         allocated and freed within PS-03 \\[2pt]
     (cyclic stream)
       & out & \ac{axi}-Stream
       & Continuous 8-bit TX stream $\rightarrow$ PL-01
-        $\rightarrow$ PL-02; hardware path only;
-        no Python object \\
+        $\rightarrow$ PL-02; hardware path only \\
     \hline
   \end{tabular}
 \end{table}
@@ -479,6 +483,11 @@ monitoring is performed by polling
 \FloatBarrier
 \clearpage
 \paragraph{Verification.}
+No formal testbench exists; verification is performed via notebook
+execution on the \ac{rfsoc}~4x2~\cite{PYNQ_DOC}.
+Table~\ref{tab:ps03_checks} lists the nine hardware checks and their
+pass criteria.
+All nine checks passed on hardware.
 \leavevmode\par
 
 \begin{table}[!h]
@@ -522,10 +531,6 @@ monitoring is performed by polling
   \end{tabular}
 \end{table}
 \FloatBarrier
-
-No formal testbench exists; verification is performed via notebook
-execution on the \ac{rfsoc}~4x2~\cite{PYNQ_DOC}.
-All nine checks passed on hardware.
 
 \clearpage 
 
@@ -571,7 +576,8 @@ Figure~\ref{fig:pl01_pipeline}.
   %       Right arrow labelled M_AXIS_MM2S / 8-bit AXI-S.
   %       250 MHz PL clock label below the chain.]
   \includegraphics[width=0.75\linewidth]{figures/ch4/ch4_pl01_pipeline}
-  \caption{PL-01 position in the J.83B transmit chain: PS-03 initiates
+  \caption[PL-01 position in the J.83B transmit chain]%
+    {PL-01 position in the J.83B transmit chain: PS-03 initiates
            the \ac{sg} \ac{mm2s} transfer; 8-bit \ac{axi}-Stream output
            feeds PL-02 at 250\,MHz.}
   \label{fig:pl01_pipeline}
@@ -583,6 +589,9 @@ Figure~\ref{fig:pl01_pipeline}.
 % ------------------------------------------------------------------
 \clearpage
 \paragraph{Interface.}
+Figure~\ref{fig:pl01_ip_block} shows the \texttt{axi\_dma\_ps\_pl}
+instance in Vivado \ac{ip} Integrator.
+The port list is given in Table~\ref{tab:ports_pl01}.
 \leavevmode\par
 
 \begin{figure}[htbp]
@@ -594,7 +603,8 @@ Figure~\ref{fig:pl01_pipeline}.
   %       (tdata[7:0], tkeep[0:0], tlast, tready, tvalid),
   %       mm2s_prmry_reset_out_n, mm2s_introut.]
   \includegraphics[width=0.50\linewidth]{figures/ch4/ch4_pl01_ip_block}
-  \caption{Vivado IP Integrator view of \texttt{axi\_dma\_ps\_pl}
+  \caption[Vivado IP Integrator view of \texttt{axi\_dma\_ps\_pl}]%
+    {Vivado IP Integrator view of \texttt{axi\_dma\_ps\_pl}
            (\texttt{axi\_dma}~v7.1) showing all port interfaces.}
   \label{fig:pl01_ip_block}
 \end{figure}
@@ -772,7 +782,8 @@ Figure~\ref{fig:pl02_pipeline}.
   %       clock label appears below the chain; no CDC marker is present
   %       at either boundary.]
   \includegraphics[width=0.85\linewidth]{figures/ch4/ch4_pl02_pipeline}
-  \caption{Pipeline position of PL-02 \texttt{transport\_framing} in the
+  \caption[Pipeline position of PL-02 \texttt{transport\_framing}]%
+    {Pipeline position of PL-02 \texttt{transport\_framing} in the
            J.83B Annex~B transmit chain.}
   \label{fig:pl02_pipeline}
 \end{figure}
@@ -783,6 +794,9 @@ Figure~\ref{fig:pl02_pipeline}.
 % ------------------------------------------------------------------
 
 \paragraph{Interface.}
+Figure~\ref{fig:pl02_ip_block} shows the \texttt{transport\_framing}
+core in Vivado \ac{ip} Integrator.
+The port list is given in Table~\ref{tab:pl02_ports}.
 \leavevmode\par
 
 \begin{figure}[htbp]
@@ -796,7 +810,8 @@ Figure~\ref{fig:pl02_pipeline}.
   %       right side the m_axi master interface group shows ports
   %       m_axi_tdata[7:0], m_axi_tvalid, and m_axi_tready.]
   \includegraphics[width=0.55\linewidth]{figures/ch4/ch4_pl02_ip_block}
-  \caption{PL-02 \texttt{transport\_framing} packaged as a Vivado \ac{ip}
+  \caption[PL-02 \texttt{transport\_framing} packaged as a Vivado IP core]%
+    {PL-02 \texttt{transport\_framing} packaged as a Vivado \ac{ip}
            core in \ac{ip} Integrator, showing the \texttt{s\_axi} slave
            and \texttt{m\_axi} master interface groups.}
   \label{fig:pl02_ip_block}
@@ -894,7 +909,8 @@ Table~\ref{tab:pl02_fsm} gives the handshake signal values per state.
   %       on output_hs. Each state bubble shows its s_tready and
   %       m_tvalid values. A reset arc enters PH_SYNC from above.]
   \includegraphics[width=0.72\linewidth]{figures/ch4/ch4_pl02_fsm}
-  \caption{PL-02 \ac{fsm} state transition diagram.
+  \caption[PL-02 FSM state transition diagram]%
+    {PL-02 \ac{fsm} state transition diagram.
            \texttt{input\_hs}:\ \texttt{s\_axi\_tvalid \&\ s\_axi\_tready};
            \texttt{output\_hs}:\ \texttt{m\_axi\_tvalid \&\ m\_axi\_tready}.}
   \label{fig:pl02_fsm}
@@ -902,7 +918,8 @@ Table~\ref{tab:pl02_fsm} gives the handshake signal values per state.
 \FloatBarrier
 
 \begin{table}[htbp]
-  \caption{PL-02 \ac{fsm} handshake signal matrix.}
+  \caption[PL-02 FSM handshake signal matrix]%
+  {PL-02 \ac{fsm} handshake signal matrix.}
   \label{tab:pl02_fsm}
   \centering
   \begin{tabular}{llll}
@@ -1004,7 +1021,8 @@ Figure~\ref{fig:pl02_packet}.
   %       PH_SYNC sync byte gap; tvalid=1 payload region; tvalid=1
   %       forced PH_THREE checksum; tlast not used.]
   \includegraphics[width=0.68\linewidth]{figures/ch4/ch4_pl02_packet}
-  \caption{PL-02 output frame structure: one reframed 188-byte
+  \caption[PL-02 output frame structure]%
+    {PL-02 output frame structure: one reframed 188-byte
            \ac{mpegts} packet on the downstream \ac{axi}4-Stream bus.
            The \texttt{0x47} sync byte is consumed; the parity checksum
            occupies position~187~\cite{ITU_J83}.}
@@ -1017,10 +1035,13 @@ Figure~\ref{fig:pl02_packet}.
 % ------------------------------------------------------------------
 
 \paragraph{Resource Utilization and Timing.}
-
+Table~\ref{tab:pl02_resources} lists the post-implementation
+resource utilization of PL-02, and Table~\ref{tab:pl02_timing}
+summarizes its timing at 250\,MHz and 100\,MHz.
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-02 post-implementation resource utilization
+  \caption[PL-02 post-implementation resource utilization]%
+    {PL-02 post-implementation resource utilization
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 21~Oct~2026).}
   \label{tab:pl02_resources}
@@ -1041,7 +1062,8 @@ Figure~\ref{fig:pl02_packet}.
 \vspace{-30pt}
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-02 post-implementation timing summary
+  \caption[PL-02 post-implementation timing summary]%
+    {PL-02 post-implementation timing summary
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 21~Oct~2026).}
   \label{tab:pl02_timing}
@@ -1062,7 +1084,7 @@ Figure~\ref{fig:pl02_packet}.
 % ------------------------------------------------------------------
 % §8  VERIFICATION
 % ------------------------------------------------------------------
-
+\vspace{-20pt}
 \FloatBarrier
 \paragraph{Verification.}
 
@@ -1137,7 +1159,8 @@ Table~\ref{tab:pl03_ports}.
   %       On the right side the m_axi master interface group shows ports
   %       m_axi_tdata[7:0], m_axi_tvalid, and m_axi_tready.]
   \includegraphics[width=0.45\linewidth]{figures/ch4/ch4_pl03_ip_block}
-  \caption{PL-03 \texttt{rs\_enc} packaged as a Vivado \ac{ip} core
+  \caption[PL-03 \texttt{rs\_enc} packaged as a Vivado IP core]%
+    {PL-03 \texttt{rs\_enc} packaged as a Vivado \ac{ip} core
            in \ac{ip} Integrator, showing the \texttt{s\_axi} slave
            and \texttt{m\_axi} master interface groups.}
   \label{fig:pl03_ip_block}
@@ -1192,7 +1215,8 @@ Table~\ref{tab:pl03_fsm} gives the handshake signal values per state.
   %       self-loop: !(output_hs && out_cnt==4). EMIT_PAR to EMIT_EXT:
   %       output_hs && out_cnt==4. EMIT_EXT to ABSORB: output_hs.]
   \includegraphics[width=0.70\linewidth]{figures/ch4/ch4_pl03_fsm}
-  \caption{PL-03 \ac{fsm} state transition diagram.
+  \caption[PL-03 FSM state transition diagram]%
+    {PL-03 \ac{fsm} state transition diagram.
            \texttt{input\_hs}:\ \texttt{s\_axi\_tvalid \&\ s\_axi\_tready};
            \texttt{output\_hs}:\ \texttt{m\_axi\_tvalid \&\ m\_axi\_tready}.
            The \texttt{EMIT\_INFO} state pauses output for exactly
@@ -1387,7 +1411,8 @@ Figure~\ref{fig:pl03_packet} shows the output block structure.
   %       between info[121] and parity[0]. An inset table shows bit
   %       packing: bit[7]=1b0 padding; bit[6:0]=RS Encoded data.]
   \includegraphics[width=0.88\linewidth]{figures/ch4/ch4_pl03_packet}
-  \caption{PL-03 output frame structure: one 128-symbol $(128,\,122)$
+  \caption[PL-03 output frame structure]%
+    {PL-03 output frame structure: one 128-symbol $(128,\,122)$
            \ac{rs} block on the downstream \ac{axi}4-Stream bus.
            Bit~7 is zero-padded on all output symbols; the 5-cycle
            Horner stall between \texttt{info[121]} and
@@ -1402,9 +1427,13 @@ Figure~\ref{fig:pl03_packet} shows the output block structure.
 % ------------------------------------------------------------------
 
 \paragraph{Resource Utilization and Timing.}
+Table~\ref{tab:pl03_resources} lists the post-implementation
+resource utilization of PL-03, and Table~\ref{tab:pl03_timing}
+summarizes its timing at 250\,MHz and 100\,MHz.
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-03 post-implementation resource utilization
+  \caption[PL-03 post-implementation resource utilization]%
+    {PL-03 post-implementation resource utilization
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 21~Oct~2026).}
   \label{tab:pl03_resources}
@@ -1427,7 +1456,8 @@ Figure~\ref{fig:pl03_packet} shows the output block structure.
 \vspace{-40pt}
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-03 post-implementation timing summary
+  \caption[PL-03 post-implementation timing summary]%
+    {PL-03 post-implementation timing summary
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 21~Oct~2026).}
   \label{tab:pl03_timing}
@@ -1525,7 +1555,8 @@ The port list is given in Table~\ref{tab:pl04_ports}.
   %       below. On the right side the m_axi master interface group shows
   %       ports m_axi_tdata[7:0], m_axi_tvalid, and m_axi_tready.]
   \includegraphics[width=0.55\linewidth]{figures/ch4/ch4_pl04_ip_block}
-  \caption{PL-04 \texttt{interleaver} packaged as a Vivado \ac{ip} core in
+  \caption[PL-04 \texttt{interleaver} packaged as a Vivado IP core]%
+    {PL-04 \texttt{interleaver} packaged as a Vivado \ac{ip} core in
            \ac{ip} Integrator, showing the \texttt{s\_axi} slave and
            \texttt{m\_axi} master interface groups.}
   \label{fig:pl04_ip_block}
@@ -1744,9 +1775,13 @@ The output mux selects between these two paths combinationally:
 % ------------------------------------------------------------------
 \clearpage
 \paragraph{Resource Utilization and Timing.}
+Table~\ref{tab:pl04_resources} lists the post-implementation
+resource utilization of PL-04, and Table~\ref{tab:pl04_timing}
+summarizes its timing at 250\,MHz and 100\,MHz.
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-04 post-implementation resource utilization
+  \caption[PL-04 post-implementation resource utilization]%
+    {PL-04 post-implementation resource utilization
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 14~Jul~2026; values from
            250\,MHz run).}
@@ -1771,7 +1806,8 @@ The output mux selects between these two paths combinationally:
 \vspace{-30pt}
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-04 post-implementation timing summary
+  \caption[PL-04 post-implementation timing summary]%
+    {PL-04 post-implementation timing summary
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 14~Jul~2026).}
   \label{tab:pl04_timing}
@@ -1868,7 +1904,8 @@ The port list is given in Table~\ref{tab:pl05_ports}.
   %       m_axi_tdata[7:0], m_axi_tvalid, and m_axi_tready. No other ports
   %       or sub-blocks are visible.]
   \includegraphics[width=0.5\linewidth]{figures/ch4/ch4_pl05_ip_block}
-  \caption{PL-05 \texttt{randomizer} packaged as a Vivado \ac{ip} core in
+  \caption[PL-05 \texttt{randomizer} packaged as a Vivado IP core]%
+    {PL-05 \texttt{randomizer} packaged as a Vivado \ac{ip} core in
            \ac{ip} Integrator, showing the \texttt{s\_axi} slave and
            \texttt{m\_axi} master interface groups.}
   \label{fig:pl05_ip_block}
@@ -2079,9 +2116,13 @@ simulation and on board~\cite{PYNQ_DOC}.
 % ------------------------------------------------------------------
 
 \paragraph{Resource Utilization and Timing.}
+Table~\ref{tab:pl05_resources} lists the post-implementation
+resource utilization of PL-05, and Table~\ref{tab:pl05_timing}
+summarizes its timing at 250\,MHz and 100\,MHz.
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-05 post-implementation resource utilization
+  \caption[PL-05 post-implementation resource utilization]%
+    {PL-05 post-implementation resource utilization
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 19~Jul~2026).}
   \label{tab:pl05_resources}
@@ -2104,7 +2145,8 @@ simulation and on board~\cite{PYNQ_DOC}.
 \vspace{-30pt}
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-05 post-implementation timing summary
+  \caption[PL-05 post-implementation timing summary]%
+    {PL-05 post-implementation timing summary
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 19~Jul~2026).}
   \label{tab:pl05_timing}
@@ -2185,7 +2227,8 @@ in the TX chain.
   %       AXI-S arrow to PL-07 TRELLIS_ENC. A 250 MHz PL clock label
   %       appears at the lower left; no CDC markers at any boundary.]
   \includegraphics[width=0.88\linewidth]{figures/ch4/ch4_pl06_pipeline}
-  \caption{Pipeline position of PL-06 \texttt{frame\_sync\_enc}.
+  \caption[Pipeline position of PL-06 \texttt{frame\_sync\_enc}]%
+    {Pipeline position of PL-06 \texttt{frame\_sync\_enc}.
            The \texttt{ctrl\_word[3:0]} sideband is driven from PL-11
            \texttt{anspect\_ctrl\_regs} (\texttt{FRAME\_SYNC\_CW},
            \ac{axi}4-Lite offset~\texttt{0x20}).}
@@ -2212,7 +2255,8 @@ The port list is given in Table~\ref{tab:pl06_ports}.
   %       clk, rst_n; and ctrl_word[3:0]. On the right: m_axi master group
   %       with m_axi_tdata[39:0], m_axi_tlast, m_axi_tvalid, m_axi_tready.]
   \includegraphics[width=0.58\linewidth]{figures/ch4/ch4_pl06_ip_block}
-  \caption{PL-06 \texttt{frame\_sync\_enc} packaged as a Vivado \ac{ip}
+  \caption[PL-06 \texttt{frame\_sync\_enc} packaged as a Vivado IP core]%
+    {PL-06 \texttt{frame\_sync\_enc} packaged as a Vivado \ac{ip}
            core in \ac{ip} Integrator, showing the \texttt{s\_axi} slave,
            \texttt{m\_axi} master, \texttt{ctrl\_word[3:0]} sideband, and
            \texttt{m\_axi\_tlast} ports.}
@@ -2264,7 +2308,8 @@ Figure~\ref{fig:pl06_fsm} shows the state transition diagram.
   %       and pipe_en. TRAILER to IDLE: trailer_cnt==39 and grp_done.
   %       Default to IDLE (synthesis safety).]
   \includegraphics[width=0.70\linewidth]{figures/ch4/ch4_pl06_fsm}
-  \caption{PL-06 \ac{fsm} state transition diagram.
+  \caption[PL-06 FSM state transition diagram]%
+    {PL-06 \ac{fsm} state transition diagram.
            \texttt{input\_hs}: \texttt{s\_axi\_tvalid \&\ s\_axi\_tready};
            \texttt{grp\_done}: \texttt{accum\_cnt}~$= 37$ and
            \texttt{accum\_en}.
@@ -2454,7 +2499,8 @@ Figure~\ref{fig:pl06_packet} shows the complete output frame structure.
   %       bit[39:38]=2'b00 padding; bit[37:0]=38-bit trellis group MSB-first
   %       from PL-06 accumulator.]
   \includegraphics[width=0.90\linewidth]{figures/ch4/ch4_pl06_packet}
-  \caption{PL-06 output frame structure: one \ac{fec} frame on the
+  \caption[PL-06 output frame structure]%
+    {PL-06 output frame structure: one \ac{fec} frame on the
            downstream 40-bit \ac{axi}4-Stream bus.
            2{,}076 groups total; \texttt{m\_axi\_tlast} asserted on
            group~2{,}075 only; \texttt{s\_axi\_tready}~$= 0$ during
@@ -2469,9 +2515,13 @@ Figure~\ref{fig:pl06_packet} shows the complete output frame structure.
 % ------------------------------------------------------------------
 
 \paragraph{Resource Utilization and Timing.}
+Table~\ref{tab:pl06_resources} lists the post-implementation
+resource utilization of PL-06, and Table~\ref{tab:pl06_timing}
+summarizes its timing at 250\,MHz and 100\,MHz.
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-06 post-implementation resource utilization
+  \caption[PL-06 post-implementation resource utilization]%
+    {PL-06 post-implementation resource utilization
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 22~Oct~2026).}
   \label{tab:pl06_resources}
@@ -2493,7 +2543,8 @@ Figure~\ref{fig:pl06_packet} shows the complete output frame structure.
 \vspace{-30pt}
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-06 post-implementation timing summary
+  \caption[PL-06 post-implementation timing summary]%
+    {PL-06 post-implementation timing summary
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2, 22~Oct~2026).}
   \label{tab:pl06_timing}
@@ -2561,7 +2612,8 @@ Figure~\ref{fig:pl07_pipeline} shows its position in the TX chain.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/ch4/ch4_pl07_pipeline}
-  \caption{Pipeline position of PL-07 \texttt{trellis\_enc} in the
+  \caption[Pipeline position of PL-07 \texttt{trellis\_enc}]%
+    {Pipeline position of PL-07 \texttt{trellis\_enc} in the
            J.83B Annex~B transmit chain. Both AXI-Stream connections
            are 40-bit wide; the slave bus carries one 38-bit trellis
            group per transfer while the master bus carries five packed
@@ -2591,7 +2643,8 @@ Table~\ref{tab:pl07_ports} lists all ports.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.65\linewidth]{figures/ch4/ch4_pl07_ip_block}
-  \caption{PL-07 \texttt{trellis\_enc} packaged as a Vivado \ac{ip}
+  \caption[PL-07 \texttt{trellis\_enc} packaged as a Vivado IP core]%
+    {PL-07 \texttt{trellis\_enc} packaged as a Vivado \ac{ip}
            core. Both slave and master interface groups include
            \texttt{tlast}: the slave consumes the frame boundary from
            PL-06 and the master generates a new frame boundary to
@@ -2671,7 +2724,8 @@ Table~\ref{tab:pl07_fsm} summarises the handshake signals per state.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.78\linewidth]{figures/ch4/ch4_pl07_fsm}
-  \caption{PL-07 \ac{fsm} state transition diagram. The routing
+  \caption[PL-07 FSM state transition diagram]%
+    {PL-07 \ac{fsm} state transition diagram. The routing
            decision in \texttt{IDLE} is made by \texttt{sync\_flag}
            ($\texttt{grp\_cnt} \geq 2{,}071$). The asterisk on
            \texttt{SYNC\_EMIT} \texttt{m\_tvalid} indicates a
@@ -2724,7 +2778,8 @@ output.
 Table~\ref{tab:pl07_rom_config} gives the full configuration.
 
 \begin{table}[htbp]
-  \caption{PL-07 distributed \ac{rom} configuration. \texttt{TTX\_ROM}
+  \caption[PL-07 distributed ROM configuration]%
+    {PL-07 distributed \ac{rom} configuration. \texttt{TTX\_ROM}
            and \texttt{TTY\_ROM} carry identical content but are
            separate instances because both are read simultaneously at
            different addresses in the same clock cycle~\cite{ITU_J83}.}
@@ -2776,7 +2831,8 @@ Only 8 bits enter the ROM chain (W\_nib and Z\_nib); the remaining
 30 route directly to uncoded C-word positions.
 
 \begin{table}[htbp]
-  \caption{PL-07 trellis group input bit allocation
+  \caption[PL-07 trellis group input bit allocation]%
+    {PL-07 trellis group input bit allocation
            (\texttt{s\_axi\_tdata[37:0]}, non-sync path)~\cite{ITU_J83}.
            \texttt{W\_nib}~$= \{$\texttt{td[13]}, \texttt{td[21]},
            \texttt{td[29]}, \texttt{td[37]}$\}$;
@@ -2828,7 +2884,8 @@ J.83B \S\,B.5.5 requires~\cite{ITU_J83}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.90\linewidth]{figures/ch4/ch4_pl07_rom_chain}
-  \caption{Trellis coding \ac{rom} lookup chain for one trellis group.
+  \caption[Trellis coding ROM lookup chain for one trellis group]%
+    {Trellis coding \ac{rom} lookup chain for one trellis group.
            \texttt{TTX\_ROM} and \texttt{TTY\_ROM} fire simultaneously
            at different addresses; all five C-words are available after
            one combinational pass. Feedback arrows represent the three
@@ -2848,7 +2905,8 @@ give the receiver the rotational invariance needed to resolve 90°
 phase slips without \ac{fec} resynchronization~\cite{ITU_J83}.
 
 \begin{table}[htbp]
-  \caption{PL-07 C-word output bit-field mapping (non-sync
+  \caption[PL-07 C-word output bit-field mapping]%
+    {PL-07 C-word output bit-field mapping (non-sync
            path)~\cite{ITU_J83}.
            \texttt{c4[n]}~$=$~\texttt{ttx\_data[n]};
            \texttt{c0[n]}~$=$~\texttt{tty\_data[n]};
@@ -2897,18 +2955,6 @@ $i = 0 \ldots 37$:
 \texttt{s\_\allowbreak axi\_\allowbreak tdata} directly and is
 unaffected.\par}
 
-% [OGE overflow fix] Cause: unbreakable \texttt{} tokens
-%   (tdata[37], sync_buf[0], inline math with long \texttt) overran the
-%   right margin (0.75in).
-% Fixes:
-%   1. \allowbreak inside every long \texttt{} identifier.
-%   2. \emergencystretch=3em lets TeX stretch spaces instead of overfull.
-%   3. Inline $\texttt{tdata\_rev}[i]=\ldots$ moved to a display equation
-%      (math cannot break mid-expression). Adds eq. number; drop the
-%      \label if unused, or use equation* if you do not want a number.
-% NOTE: if you prefer no new equation number, swap to:
-%       \[ \texttt{tdata\_rev}[i] = \texttt{s\_axi\_tdata}[37-i] \]
-% NOTE: "---" replaces the raw em-dash character for pdflatex safety.
 
 % ------------------------------------------------------------------
 % §6  INTERFACE CONTRACT
@@ -2949,11 +2995,14 @@ unaffected.\par}
 
 \FloatBarrier
 \paragraph{Resource Utilization and Timing.}
+Table~\ref{tab:pl07_resources} lists the post-implementation
+resource utilization of PL-07, and Table~\ref{tab:pl07_timing}
+summarizes its timing at 250\,MHz and 100\,MHz.
 \leavevmode\par
-
 \begin{table}[!h]
-  \caption{PL-07 post-implementation resource utilization
-           (\texttt{xczu48dr-ffvg1517}, speed-grade~$-2$ PRODUCTION,
+  \caption[PL-07 post-implementation resource utilization]%
+    {PL-07 post-implementation resource utilization
+           (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$ PRODUCTION,
            Vivado~2024.2, 03~Aug~2026; 250\,MHz run).}
   \label{tab:pl07_resources}
   \centering
@@ -2983,8 +3032,9 @@ unaffected.\par}
 \vspace{-30pt}\leavevmode\par
 
 \begin{table}[!h]
-  \caption{PL-07 post-implementation timing summary
-           (\texttt{xczu48dr-ffvg1517}, speed-grade~$-2$ PRODUCTION,
+  \caption[PL-07 post-implementation timing summary]%
+    {PL-07 post-implementation timing summary
+           (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$ PRODUCTION,
            Vivado~2024.2, 03~Aug~2026).}
   \label{tab:pl07_timing}
   \centering
@@ -3057,7 +3107,8 @@ Figure~\ref{fig:pl08_pipeline} shows its position in the TX chain.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.85\linewidth]{figures/ch4/ch4_pl08_pipeline}
-  \caption{Pipeline position of PL-08 \texttt{qam256\_map} in the
+  \caption[Pipeline position of PL-08 \texttt{qam256\_map}]%
+    {Pipeline position of PL-08 \texttt{qam256\_map} in the
            J.83B Annex~B transmit chain. The 40-bit slave bus carries
            five packed 8-bit C-words per transfer; the 128-bit master
            bus delivers one Fix51\_49 complex \ac{iq} sample per
@@ -3089,7 +3140,8 @@ The full port list is given in Table~\ref{tab:pl08_ports}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.55\linewidth]{figures/ch4/ch4_pl08_ip_block}
-  \caption{PL-08 \texttt{qam256\_map} packaged as a Vivado \ac{ip}
+  \caption[PL-08 \texttt{qam256\_map} packaged as a Vivado IP core]%
+    {PL-08 \texttt{qam256\_map} packaged as a Vivado \ac{ip}
            core in \ac{ip} Integrator, showing the \texttt{s\_axi}
            slave group with \texttt{s\_axi\_tlast} input and the
            \texttt{m\_axi} master group with the 128-bit
@@ -3145,7 +3197,8 @@ The full port list is given in Table~\ref{tab:pl08_ports}.
 \FloatBarrier
 \paragraph{FSM.}
 
-Figure~\ref{fig:pl08_fsm} shows the two-state \ac{fsm} of PL-08.
+Figure~\ref{fig:pl08_fsm} shows the two-state \ac{fsm} of PL-08,
+and Table~\ref{tab:pl08_fsm} gives the handshake signal values per state.
 The two states gate the \ac{axi}4-Stream handshakes for the 1:5
 input-bundle-to-symbol-drain sequencing; the datapath behaves
 identically in both states.
@@ -3163,7 +3216,8 @@ identically in both states.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.80\linewidth]{figures/ch4/ch4_pl08_fsm}
-  \caption{PL-08 \ac{fsm} state transition diagram.
+  \caption[PL-08 FSM state transition diagram]%
+    {PL-08 \ac{fsm} state transition diagram.
            \texttt{input\_hs}: \texttt{s\_axi\_tvalid \&\
            s\_axi\_tready};
            \texttt{final\_capture\_this\_cycle}: \texttt{output\_en \&\
@@ -3277,7 +3331,8 @@ input bundle to five sequential 128-bit output transfers.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.80\linewidth]{figures/ch4/ch4_pl08_dataflow}
-  \caption{PL-08 dataflow: one 40-bit input bundle serialized into five
+  \caption[PL-08 dataflow from input bundle to IQ output transfers]%
+    {PL-08 dataflow: one 40-bit input bundle serialized into five
            sequential 128-bit \ac{iq} output transfers.
            \texttt{drain\_cnt\_r} selects one C-word per cycle as the
            \texttt{IQ\_ROM} address; the Fix51\_49 I and Q values
@@ -3318,7 +3373,8 @@ The format rationale and precision derivation are documented in
 Section~\ref{subsec:pl09}.
 
 \begin{table}[htbp]
-  \caption{Fix51\_49 signed data format used for I and Q in
+  \caption[Fix51\_49 signed data format for I and Q]%
+    {Fix51\_49 signed data format used for I and Q in
            \texttt{m\_axi\_tdata}
            (\texttt{fi(val,\,1,\,51,\,49)}, no scale factor).}
   \label{tab:pl08_fix51}
@@ -3450,6 +3506,9 @@ captured into the output register.
 \clearpage
 \FloatBarrier
 \paragraph{Resource Utilization and Timing.}
+Table~\ref{tab:pl08_resources} lists the post-implementation
+resource utilization of PL-08, and Table~\ref{tab:pl08_timing}
+summarizes its timing at 250\,MHz and 100\,MHz.
 \leavevmode\par
 \begin{table}[!h]
     \caption[PL-08 post-implementation resource utilization]%
@@ -3485,7 +3544,8 @@ captured into the output register.
 
 \vspace{-30pt}\leavevmode\par
 \begin{table}[!h]
-  \caption{PL-08 post-implementation timing summary
+  \caption[PL-08 post-implementation timing summary]%
+    {PL-08 post-implementation timing summary
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2).}
   \label{tab:pl08_timing}
@@ -3565,7 +3625,8 @@ in the transmit chain.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.95\linewidth]{figures/ch4/ch4_pl09_pipeline}
-  \caption{Pipeline position of PL-09 \texttt{SRRC\_FIR\_TX} in the
+  \caption[Pipeline position of PL-09 \texttt{SRRC\_FIR\_TX}]%
+    {Pipeline position of PL-09 \texttt{SRRC\_FIR\_TX} in the
            J.83B transmit chain. The \texttt{iq\_packer\_pl08\_to\_pl09}
            module adapts the 128-bit upstream bus to the 112-bit
            \ac{fir} \ac{ip} input format. A \ac{cdc} \ac{fifo} downstream
@@ -3593,8 +3654,9 @@ The full port list is given in Table~\ref{tab:pl09_ports}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.55\linewidth]{figures/ch4/ch4_pl09_ip_block}
-  \caption{Vivado \ac{ip} Integrator view of the \texttt{srrc\_fir\_tx}
-           \ac{fir} Compiler v7.2 core (PL-09).}
+  \caption[Vivado IP Integrator view of the PL-09 FIR Compiler core]%  
+  {Vivado \ac{ip} Integrator view of the \texttt{srrc\_fir\_tx} \ac{fir} 
+  Compiler v7.2 core (PL-09).}
   \label{fig:pl09_ip_block}
 \end{figure}
 
@@ -3674,7 +3736,8 @@ into a 32-bit word with I in the lower half and Q in the upper half.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.60\linewidth]{figures/ch4/ch4_pl09_packer}
-  \caption{\texttt{tdata} bus layout across the PL-08 to PL-09 boundary.
+  \caption[\texttt{tdata} bus layout across the PL-08 to PL-09 boundary]%
+    {\texttt{tdata} bus layout across the PL-08 to PL-09 boundary.
            \texttt{iq\_packer\_pl08\_to\_pl09} remaps the 128-bit upstream
            word to the 112-bit \ac{fir} \ac{ip} input format, inserting
            5-bit zero padding between the I and Q Fix51\_49 paths.
@@ -3784,7 +3847,8 @@ via the coefficient file (Table~\ref{tab:pl09_coeff}).
 \end{table}
 
 \begin{table}[htbp]
-  \caption{Fix51\_49 signed fixed-point format for \ac{fir} input data
+  \caption[Fix51\_49 signed fixed-point format for FIR input data]%
+    {Fix51\_49 signed fixed-point format for \ac{fir} input data
            (\texttt{fi(val,\,1,\,51,\,49)}, no scale factor).}
   \label{tab:pl09_fix51}
   \centering
@@ -3896,18 +3960,6 @@ via the format packer):
         (\texttt{PATH\_1}~$=$~Q).
         $\max|\text{IQ}|$ is bounded by the \ac{qam256}
         constellation table (Section~\ref{subsec:pl08}).
-
-  % [OGE C2] Cause: \texttt{s\_tdata[106:56]} is an unbreakable box, pushed
-  %          past the right margin. Fix: \allowbreak after "s\_" lets TeX
-  %          wrap inside the identifier; sentence also split so each bit
-  %          field sits earlier in the line.
-  % NOTE: if Overleaf still reports "Overfull \hbox" on this item, add
-  %       \sloppy locally: {\sloppy \item ... } or use \raggedright
-  %       inside the itemize.
-  % NOTE: first bullet of same list ("PL-08 delivers Fix51\_49 IQ samples on
-  %       a 128-bit AX...") was hidden under the reviewer's comment box.
-  %       Check it for the same overflow; same \allowbreak fix applies to
-  %       any long \texttt{} token.
   \item \texttt{s\_tready} deasserts between inputs (Systolic \ac{mac}
         is rate-limited at $250 / 5.361$\,MHz~$\approx 46.6$ cycles per
         input).
@@ -3943,10 +3995,13 @@ via \ac{cdc} \ac{fifo}):
 
 \FloatBarrier
 \paragraph{Resource Utilization and Timing.}
-
+Table~\ref{tab:pl09_resources} lists the post-implementation
+resource utilization of PL-09, and Table~\ref{tab:pl09_timing}
+summarizes its timing at the 250\,MHz constraint.
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-09 post-implementation resource utilization
+  \caption[PL-09 post-implementation resource utilization]%
+    {PL-09 post-implementation resource utilization
            (\ac{rfsoc}~4x2, Vivado~2024.2,
            \texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}).}
   \label{tab:pl09_resources}
@@ -3977,7 +4032,8 @@ via \ac{cdc} \ac{fifo}):
 
 \vspace{-30pt}\leavevmode\par
 \begin{table}[!h]
-  \caption{PL-09 post-implementation timing summary at 250\,MHz constraint
+  \caption[PL-09 post-implementation timing summary]%
+    {PL-09 post-implementation timing summary at 250\,MHz constraint
            (Vivado~2024.2, \texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}).}
   \label{tab:pl09_timing}
   \centering
@@ -4073,7 +4129,8 @@ Figure~\ref{fig:pl11_pipeline}.
 \begin{figure}[htbp]
   \centering
     \includegraphics[width=0.75\linewidth]{figures/ch4/ch4_pl11_pipeline}
-  \caption{PL-11 position in the transmit fabric: the \ac{ps} writes
+  \caption[PL-11 position in the transmit fabric]%
+    {PL-11 position in the transmit fabric: the \ac{ps} writes
            configuration registers via the \ac{axi}-Lite bus;
            \texttt{frame\_sync\_cw[3:0]} is the only live downstream
            connection in the current build, driving PL-06
@@ -4088,6 +4145,9 @@ Figure~\ref{fig:pl11_pipeline}.
 
 \FloatBarrier
 \paragraph{Interface.}
+Figure~\ref{fig:pl11_ip_block} shows the \texttt{anspect\_ctrl\_regs}
+core in Vivado \ac{ip} Integrator.
+The port list is given in Table~\ref{tab:ports_pl11}.
 \leavevmode\par
 
 % [ALT: Vivado IP Integrator block view of the anspect_ctrl_regs
@@ -4100,7 +4160,8 @@ Figure~\ref{fig:pl11_pipeline}.
 \begin{figure}[htbp]
   \centering
     \includegraphics[width=0.65\linewidth]{figures/ch4/ch4_pl11_ip_block}
-  \caption{Vivado IP Integrator view of \texttt{anspect\_ctrl\_regs}
+  \caption[Vivado IP Integrator view of \texttt{anspect\_ctrl\_regs}]%
+    {Vivado IP Integrator view of \texttt{anspect\_ctrl\_regs}
            showing the \texttt{S00\_AXI} interface bus and all
            custom configuration output ports.}
   \label{fig:pl11_ip_block}
@@ -4209,8 +4270,8 @@ states for the write and read \ac{fsm}s provided by the Vivado
 \ac{ip} Packager template~\cite{ARM_IHI0022}.
 
 \begin{table}[!h]
-  \caption{PL-11 \ac{axi}-Lite write and read \ac{fsm} handshake
-           signal matrix.}
+  \caption[PL-11 AXI-Lite write and read FSM handshake signal matrix]%  % Tab 4.53 (L4274)
+  {PL-11 \ac{axi}-Lite write and read \ac{fsm} handshake signal matrix.}
   \label{tab:fsm_pl11}
   \centering
   \small
@@ -4351,7 +4412,8 @@ chain.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.88\linewidth]{figures/ch4/ch4_rfdc01_pipeline}
-  \caption{Pipeline position of RFDC-01 \ac{dac} Tile~228 (DAC\_B)
+  \caption[Pipeline position of RFDC-01 DAC Tile~228]%
+    {Pipeline position of RFDC-01 \ac{dac} Tile~228 (DAC\_B)
            in the J.83B Annex~B transmit chain.
            The \ac{cdc} \ac{fifo} bridges the
            250\,MHz \ac{pl} fabric domain of PL-09 to the
@@ -4383,7 +4445,8 @@ The full port list is given in Table~\ref{tab:rfdc01_ports}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.35\linewidth]{figures/ch4/ch4_rfdc01_ip_block}
-  \caption{RFDC-01 \texttt{rfdc\_dac} packaged as a Vivado \ac{ip}
+  \caption[RFDC-01 \texttt{rfdc\_dac} packaged as a Vivado IP core]%
+    {RFDC-01 \texttt{rfdc\_dac} packaged as a Vivado \ac{ip}
            core in \ac{ip} Integrator, showing the
            \ac{axi}4-Stream slave and \ac{axi}4-Lite slave interface
            groups, analog \texttt{vout00} differential output,
@@ -4455,7 +4518,8 @@ Table~\ref{tab:rfdc01_ip_config} lists the Vivado block design
 \texttt{CONFIG.*} parameters that define the \ac{dac} signal chain.
 
 \begin{table}[htbp]
-  \caption{RFDC-01 Vivado block design configuration parameters
+  \caption[RFDC-01 Vivado block design configuration parameters]%
+    {RFDC-01 Vivado block design configuration parameters
            (\texttt{usp\_rf\_data\_converter}~v2.6,
            \texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e},
            Tile~228, Slice~00)~\cite{AMD_PG269}.}
@@ -4609,7 +4673,8 @@ response~\cite{AMD_PG269}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.88\linewidth]{figures/ch4/ch4_rfdc01_dac_chain}
-  \caption{\ac{rfdac} Tile~228 internal signal chain.
+  \caption[RF-DAC Tile~228 internal signal chain]%
+    {\ac{rfdac} Tile~228 internal signal chain.
            The 40$\times$ interpolation filter operates on the complex
            \ac{iq} input; the fine \ac{nco} mixer performs
            complex-to-real conversion at $+$177\,MHz; inv-sinc
@@ -4751,19 +4816,6 @@ the constraint frequencies~\cite{AMD_PG269}.
 \end{table}
 \FloatBarrier
 
-% [OGE B5] Order now: heading -> text (refs both tables) -> tables.
-% Removed: \leavevmode\par after \paragraph (was forcing a break so the
-%          table could sit right under the run-in heading; text now
-%          fills that role) and the \vspace{-30pt}\leavevmode\par hack
-%          between tables.
-% NOTE: re-check spacing between the two tables after compile. If the
-%       gap looks large, add \vspace{-10pt} between them (tune, not -30).
-% NOTE: same pattern likely repeats in other "Resource Utilization and
-%       Timing" paragraphs (RFDC-02, PL-xx modules). Grep for
-%       "\leavevmode\par" directly followed by \begin{table} and apply
-%       the same intro sentence there.
-% NOTE: D1-D3 stranded-heading fixes interact with this block, do those
-%       LAST after this reflow.
 
 % ------------------------------------------------------------------
 % §8  VERIFICATION
@@ -4834,7 +4886,8 @@ The full port list is given in Table~\ref{tab:rfdc02_ports}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.40\linewidth]{figures/ch4/ch4_rfdc02_ip_block}
-  \caption{RFDC-02 \texttt{rfdc\_adc} packaged as a Vivado \ac{ip}
+  \caption[RFDC-02 \texttt{rfdc\_adc} packaged as a Vivado IP core]%
+    {RFDC-02 \texttt{rfdc\_adc} packaged as a Vivado \ac{ip}
            core in \ac{ip} Integrator, showing the analog
            \texttt{vin0\_01} differential input, dual \ac{axi}4-Stream
            master groups (\texttt{m00\_axis} I channel,
@@ -4915,6 +4968,12 @@ $\approx$10\,ms initial window).
 Clock domain topology mirrors RFDC-01; see
 Table~\ref{tab:rfdc01_clocks}.
 
+Figure~\ref{fig:rfdc02_adc_chain} shows the internal \ac{rfadc}
+signal chain.
+The \ac{rfadc} withholds \texttt{tvalid} until calibration completes
+and the \ac{rfdc} signals \texttt{READY} via the \texttt{irq} port
+or the \ac{axi}4-Lite status register~\cite{AMD_PG269}.
+
 % [ALT: Block diagram titled ADC signal chain block diagram,
 %       contained within a yellow box labeled RFDC ADC tile.
 %       From left to right: analog input arrow labeled vin0_01
@@ -4932,7 +4991,8 @@ Table~\ref{tab:rfdc01_clocks}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=0.88\linewidth]{figures/ch4/ch4_rfdc02_adc_chain}
-  \caption{\ac{rfadc} Tile~224 internal signal chain.
+  \caption[RF-ADC Tile~224 internal signal chain]%
+    {\ac{rfadc} Tile~224 internal signal chain.
            The 12-bit \ac{adc} digitizes the analog input at
            1.28652888\,\ac{gsps}; the fine \ac{nco} at
            $-$177\,MHz performs real-to-complex conversion;
@@ -4944,12 +5004,6 @@ Table~\ref{tab:rfdc01_clocks}.
 \end{figure}
 
 \FloatBarrier
-
-Figure~\ref{fig:rfdc02_adc_chain} shows the internal \ac{rfadc}
-signal chain.
-The \ac{rfadc} withholds \texttt{tvalid} until calibration completes
-and the \ac{rfdc} signals \texttt{READY} via the \texttt{irq} port
-or the \ac{axi}4-Lite status register~\cite{AMD_PG269}.
 
 % ------------------------------------------------------------------
 % §4  OMITTED — IP-INTERNAL (no custom ROMs)
@@ -4964,6 +5018,10 @@ or the \ac{axi}4-Lite status register~\cite{AMD_PG269}.
 \clearpage
 \FloatBarrier
 \paragraph{Resource Utilization and Timing.}
+Table~\ref{tab:rfdc02_resources} lists the post-implementation
+resource utilization of the \ac{rfdc} \ac{ip} in the RFDC-02 isolation
+block design, and Table~\ref{tab:rfdc02_timing} summarizes its timing
+at the constraint frequencies.
 \leavevmode\par
 \begin{table}[!h]
   \caption[RFDC-02 post-implementation resource utilization]%
@@ -5220,6 +5278,9 @@ Sections~\ref{subsec:pl01}--\ref{subsec:pl09}.
 \subsection{Vivado Block Design}
 \label{subsec:bd_overview}
 
+Figure~\ref{fig:full_tx_chain_bd} shows the complete Vivado block
+design of the integrated transmit chain.
+
 % [ALT: Vivado 2024.2 IP Integrator block design of the J.83B Annex B
 %       256-QAM transmit chain on the RFSoC 4x2 (xczu48dr-ffvg1517-2-e),
 %       displaying all 20 IP cells. The AXI4-Stream data path flows from
@@ -5240,7 +5301,8 @@ Sections~\ref{subsec:pl01}--\ref{subsec:pl09}.
 \begin{figure}[htbp]
   \centering
   \includegraphics[width=\linewidth]{figures/ch4/full_tx_chain_bd_reduced_jog_view}
-  \caption{Vivado~2024.2 \ac{ip} Integrator block design of the
+  \caption[Vivado IP Integrator block design of the full transmit chain]%
+    {Vivado~2024.2 \ac{ip} Integrator block design of the
            fully integrated J.83B Annex~B transmit chain on the
            \ac{rfsoc}~4x2, showing all 20~\ac{ip} cells,
            the \ac{axi}4-Stream data path (PL-01 through PL-09 and \ac{rfdc}),
@@ -5275,8 +5337,12 @@ rate of 5.360537\,Msym/s.
 \subsection{Aggregate Resource Utilization}
 \label{subsec:aggregate_util}
 
+Table~\ref{tab:tx_chain_util} lists the post-implementation resource
+utilization of the fully integrated transmit chain.
+
 \begin{table}[htbp]
-  \caption{Post-implementation aggregate resource utilization of the
+  \caption[Aggregate resource utilization of the full transmit chain]%
+    {Post-implementation aggregate resource utilization of the
            fully integrated J.83B Annex~B transmit chain on the
            \ac{rfsoc}~4x2 platform.
            Source: Vivado~2024.2 placement report.}
@@ -5316,8 +5382,12 @@ resource totals in Table~\ref{tab:tx_chain_util}.
 \subsection{Top-Level Timing Summary}
 \label{subsec:toplevel_timing}
 
+Table~\ref{tab:tx_chain_timing} summarizes the post-route timing of
+all constrained clock domains in the fully integrated design.
+
 \begin{table}[htbp]
-  \caption{Post-route timing summary for all constrained clock domains
+  \caption[Post-route timing summary of the full transmit chain]%
+    {Post-route timing summary for all constrained clock domains
            in the fully integrated transmit chain implementation on the
            \ac{rfsoc}~4x2 platform.
            WNS\,=\,worst negative slack (setup); WHS\,=\,worst hold
@@ -5438,7 +5508,8 @@ Table~\ref{tab:ms2721b_spec} lists the analyzer parameters relevant
 to this application.
 
 \begin{table}[htbp]
-  \caption{Anritsu MS2721B Spectrum Master parameters relevant to
+  \caption[Anritsu MS2721B parameters for J.83B RF output validation]%
+    {Anritsu MS2721B Spectrum Master parameters relevant to
            J.83B \ac{rf} output validation at
            177\,MHz~\cite{Anritsu_MS2721B}.}
   \label{tab:ms2721b_spec}
@@ -5556,7 +5627,8 @@ contribution of each module as observed across all three integration
 stages.
 
 \begin{table}[htbp]
-  \caption{Chain-level behavioral contribution per module,
+  \caption[Chain-level behavioral contribution per module]%
+    {Chain-level behavioral contribution per module,
            PL-02 through PL-08 integration at 250\,MHz.}
   \label{tab:chain_profile}
   \centering
@@ -5614,7 +5686,8 @@ of the measurement window.
 Table~\ref{tab:board_continuity} gives the measured results.
 
 \begin{table}[htbp]
-  \caption{Full-chain stream continuity measurement results,
+  \caption[Full-chain stream continuity measurement results]%
+    {Full-chain stream continuity measurement results,
            PL-02 through PL-09, 14 cyclic passes at 250\,MHz.}
   \label{tab:board_continuity}
   \centering
@@ -5692,7 +5765,8 @@ consumer during the test, not a signal deficiency.
   %  bars. Program field shows 1: 1.1 TF HD1.]
   \centering
   \includegraphics[width=0.6\linewidth]{figures/ch4/hdhomerun_rfdc_lock}
-  \caption{HDHomeRun Config GUI -- \ac{rfdc} passthrough lock
+  \caption[HDHomeRun lock result, RFDC passthrough test]%
+    {HDHomeRun Config GUI -- \ac{rfdc} passthrough lock
            result. Physical channel: \texttt{qam256:7}; signal
            strength, signal quality, and symbol quality all at
            100\,\%.}
@@ -5739,7 +5813,8 @@ the channel-power and occupied-bandwidth captures, respectively.
   %  6.000 MHz. Measured channel power: -28.6 dBm.]
   \centering
   \includegraphics[width=0.65\linewidth]{figures/ch4/anritsu_ch_power}
-  \caption{Anritsu MS2721B channel-power measurement at 177.0\,MHz
+  \caption[Anritsu MS2721B channel-power measurement at 177.0\,MHz]%
+    {Anritsu MS2721B channel-power measurement at 177.0\,MHz
            (DOCSIS cable channel~7). Integration bandwidth:
            6.000\,MHz; measured channel power: $-$28.6\,dBm;
            10-trace RMS/Average, RBW 100\,kHz, VBW 10\,kHz.}
@@ -5752,7 +5827,8 @@ the channel-power and occupied-bandwidth captures, respectively.
   %  Occupied bandwidth reads 5.526 MHz; XdB = 5.8 dB.]
   \centering
   \includegraphics[width=0.65\linewidth]{figures/ch4/anritsu_occ_bw}
-  \caption{Anritsu MS2721B occupied-bandwidth measurement at
+  \caption[Anritsu MS2721B occupied-bandwidth measurement at 177.0\,MHz]%
+    {Anritsu MS2721B occupied-bandwidth measurement at
            177.0\,MHz. 99\,\% power bandwidth: 5.526\,MHz;
            measured X\,dB: 5.8\,dB.}
   \label{fig:anritsu_occ_bw}
@@ -5784,7 +5860,8 @@ Section~\ref{subsec:lock_failure}.
   %  green fill. Program field is empty. Network Target reads none.]
   \centering
   \includegraphics[width=0.6\linewidth]{figures/ch4/hdhomerun_full_system}
-  \caption{HDHomeRun Config GUI -- full system validation lock
+  \caption[HDHomeRun lock result, full system validation]%
+    {HDHomeRun Config GUI -- full system validation lock
            result. Physical channel: \texttt{auto:7}; signal
            strength 100\,\%; signal quality and symbol quality
            0\,\%. 256-QAM lock not achieved.}
@@ -5801,8 +5878,8 @@ output under identical cable path conditions.
 Table~\ref{tab:device_lock} gives the lock results for both devices.
 
 \begin{table}[htbp]
-  \caption{Consumer demodulator lock results, Thor reference versus
-           \ac{rfsoc} Tx output.}
+  \caption[Consumer demodulator lock results]% 
+  {Consumer demodulator lock results, Thor reference versus \ac{rfsoc} Tx output.}
   \label{tab:device_lock}
   \centering
   \small
@@ -5845,13 +5922,16 @@ or spectral defect.
 \paragraph{Hypothesis Investigation.}
 \leavevmode\par
 
-Thirteen hypotheses were investigated.
-All were closed without identifying the root cause.
+Eleven hypotheses were investigated.
+All were closed within the scope of this thesis without identifying
+the root cause.
 Table~\ref{tab:hypotheses} summarizes each hypothesis and its
 closure evidence.
 
 \begin{table}[htbp]
-  \caption{Hypothesis investigation summary. All hypotheses closed.}
+  \caption[Hypothesis investigation summary]%
+          {Hypothesis investigation summary. All hypotheses closed
+           within the scope of this thesis.}
   \label{tab:hypotheses}
   \centering
   \footnotesize

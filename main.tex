@@ -88,7 +88,11 @@
 }
 
 % hyperref — always last before acronym
-\usepackage[pdftex,bookmarks,colorlinks=false,pdfborder={0 0 0}]{hyperref}
+\usepackage[pdftex,bookmarks,colorlinks=false,pdfborder={0 0 0},
+  pdftitle={Design and Implementation of J.83B Annex B 256-QAM Transmitter on the Xilinx Zynq UltraScale+ RFSoC 4x2 FPGA},
+  pdfauthor={Sathwik Sudhindranath},
+  pdflang={en-US},
+  pdfdisplaydoctitle]{hyperref}
 
 % acronym — List of Abbreviations
 % Single-pass · no makeglossaries · no external tools
@@ -175,10 +179,10 @@
   shape consistent with the J.83B specification, and correct analog
   signal path behavior via an RF Data Converter isolation test.
 
-  Consumer device lock was not achieved. Thirteen candidate hypotheses
-  were systematically investigated and eliminated, localizing the
-  failure to the protocol layer. Six hypotheses remain open as
-  directions for future work.
+    Consumer device lock was not achieved. Eleven candidate hypotheses
+    were systematically investigated and closed within the scope of
+    this thesis without identifying the root cause, localizing the
+    failure to the protocol layer.
 \end{abstract}
 
 \tableofcontents
@@ -315,10 +319,5 @@
   \noindent English, Hindi, Kannada
 
 \end{vita}
-
-% [OGE A1] "Dr.\ " removed from Advisor line (global "Dr." removal).
-% NOTE: CV says "Bachelor of Engineering" while title page now reads "BE".
-%       Consistent in meaning. OGE only asked for BE/MS abbreviations in
-%       the title page and biosketch.
 
 \end{document}
