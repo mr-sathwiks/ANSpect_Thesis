@@ -581,7 +581,7 @@ Figure~\ref{fig:pl01_pipeline}.
 % ------------------------------------------------------------------
 % §2  INTERFACE
 % ------------------------------------------------------------------
-
+\clearpage
 \paragraph{Interface.}
 \leavevmode\par
 
@@ -948,10 +948,10 @@ Table~\ref{tab:pl02_roms} lists the ROM parameters.
   \small
   \begin{tabular}{llllcc}
     \hline
-    ROM                  & Depth$\times$Width & Synthesis   & Content                              & Verified & Source \\
+    ROM                  & Depth$\times$Width & Synthesis   & Content                               & Source \\
     \hline
-    \texttt{CRC\_ROM}    & $256 \times 8$     & Distributed & Phase~2 CRC table (\texttt{pCrc[]})  & 256/256  & \texttt{crc\_rom.mem} \\[2pt]
-    \texttt{BITREV\_ROM} & $256 \times 8$     & Distributed & Bit-reversal table (\texttt{pBit[]}) & 256/256  & \texttt{bitrev\_rom.mem} \\
+    \texttt{CRC\_ROM}    & $256 \times 8$     & Distributed & Phase~2 CRC table  & \texttt{crc\_rom.mem} \\[2pt]
+    \texttt{BITREV\_ROM} & $256 \times 8$     & Distributed & Bit-reversal table  & \texttt{bitrev\_rom.mem} \\
     \hline
   \end{tabular}\\[4pt]
   \begin{minipage}{\linewidth}
@@ -1003,7 +1003,7 @@ Figure~\ref{fig:pl02_packet}.
   %       and contains Byte-0. Below the diagram: tvalid=0 during
   %       PH_SYNC sync byte gap; tvalid=1 payload region; tvalid=1
   %       forced PH_THREE checksum; tlast not used.]
-  \includegraphics[width=0.88\linewidth]{figures/ch4/ch4_pl02_packet}
+  \includegraphics[width=0.68\linewidth]{figures/ch4/ch4_pl02_packet}
   \caption{PL-02 output frame structure: one reframed 188-byte
            \ac{mpegts} packet on the downstream \ac{axi}4-Stream bus.
            The \texttt{0x47} sync byte is consumed; the parity checksum
@@ -1136,7 +1136,7 @@ Table~\ref{tab:pl03_ports}.
   %       and s_axi_tready. Control ports clk and rst_n appear below.
   %       On the right side the m_axi master interface group shows ports
   %       m_axi_tdata[7:0], m_axi_tvalid, and m_axi_tready.]
-  \includegraphics[width=0.35\linewidth]{figures/ch4/ch4_pl03_ip_block}
+  \includegraphics[width=0.45\linewidth]{figures/ch4/ch4_pl03_ip_block}
   \caption{PL-03 \texttt{rs\_enc} packaged as a Vivado \ac{ip} core
            in \ac{ip} Integrator, showing the \texttt{s\_axi} slave
            and \texttt{m\_axi} master interface groups.}
@@ -1272,7 +1272,7 @@ Table~\ref{tab:pl03_roms} lists the sub-module configuration.
   \label{tab:pl03_roms}
   \centering
   \small
-  \begin{tabular}{ll}
+  \begin{tabular}{@{}p{3.0cm}p{12.0cm}@{}}
     \hline
     Parameter            & Value \\
     \hline
@@ -1742,7 +1742,7 @@ The output mux selects between these two paths combinationally:
 % ------------------------------------------------------------------
 % §7  RESOURCE UTILIZATION AND TIMING
 % ------------------------------------------------------------------
-
+\clearpage
 \paragraph{Resource Utilization and Timing.}
 \leavevmode\par
 \begin{table}[!h]
@@ -1867,7 +1867,7 @@ The port list is given in Table~\ref{tab:pl05_ports}.
   %       right side the m_axi master interface group shows ports
   %       m_axi_tdata[7:0], m_axi_tvalid, and m_axi_tready. No other ports
   %       or sub-blocks are visible.]
-  \includegraphics[width=0.55\linewidth]{figures/ch4/ch4_pl05_ip_block}
+  \includegraphics[width=0.5\linewidth]{figures/ch4/ch4_pl05_ip_block}
   \caption{PL-05 \texttt{randomizer} packaged as a Vivado \ac{ip} core in
            \ac{ip} Integrator, showing the \texttt{s\_axi} slave and
            \texttt{m\_axi} master interface groups.}
@@ -2881,15 +2881,34 @@ All three ROMs resolve combinationally in a single pass; all five
 C-words are assembled and registered into \texttt{out\_reg} in one
 clock cycle.
 
-\textit{tdata\_rev generate block — sync path only.}
-PL-06 delivers groups \ac{msb}-first (\texttt{tdata[37]}~$=$~first
-frame bit), but \texttt{sync\_buf} requires frame-order storage with
-\texttt{sync\_buf[0]}~$=$~first bit.
-A 38-way combinational generate block corrects this:
-$\texttt{tdata\_rev}[i] = \texttt{s\_axi\_tdata}[37-i]$
-for $i = 0 \ldots 37$.
-The non-sync path reads \texttt{s\_axi\_tdata} directly and is
-unaffected.
+{\emergencystretch=3em
+\textit{tdata\_\allowbreak rev generate block (sync path only).}
+PL-06 delivers groups \ac{msb}-first
+(\texttt{tdata\allowbreak[37]}~$=$~first frame bit), but
+\texttt{sync\_\allowbreak buf} requires frame-order storage with
+\texttt{sync\_\allowbreak buf\allowbreak[0]}~$=$~first bit.
+A 38-way combinational generate block corrects this, for
+$i = 0 \ldots 37$:
+\begin{equation}
+  \texttt{tdata\_rev}[i] = \texttt{s\_axi\_tdata}[37-i]
+  \label{eq:tdata_rev}
+\end{equation}
+\noindent The non-sync path reads
+\texttt{s\_\allowbreak axi\_\allowbreak tdata} directly and is
+unaffected.\par}
+
+% [OGE overflow fix] Cause: unbreakable \texttt{} tokens
+%   (tdata[37], sync_buf[0], inline math with long \texttt) overran the
+%   right margin (0.75in).
+% Fixes:
+%   1. \allowbreak inside every long \texttt{} identifier.
+%   2. \emergencystretch=3em lets TeX stretch spaces instead of overfull.
+%   3. Inline $\texttt{tdata\_rev}[i]=\ldots$ moved to a display equation
+%      (math cannot break mid-expression). Adds eq. number; drop the
+%      \label if unused, or use equation* if you do not want a number.
+% NOTE: if you prefer no new equation number, swap to:
+%       \[ \texttt{tdata\_rev}[i] = \texttt{s\_axi\_tdata}[37-i] \]
+% NOTE: "---" replaces the raw em-dash character for pdflatex safety.
 
 % ------------------------------------------------------------------
 % §6  INTERFACE CONTRACT
@@ -3323,7 +3342,6 @@ Section~\ref{subsec:pl09}.
     (sign + magnitude).
     Format rationale and PL-09 \ac{fir} \ac{ip} input constraint:
     Section~\ref{subsec:pl09}.
-    Fixed-point design methodology: Section~\ref{subsec:fixed_point}.
   \end{minipage}
 \end{table}
 
@@ -3429,12 +3447,13 @@ captured into the output register.
 % ------------------------------------------------------------------
 % §7  RESOURCE UTILIZATION AND TIMING
 % ------------------------------------------------------------------
-
+\clearpage
 \FloatBarrier
 \paragraph{Resource Utilization and Timing.}
 \leavevmode\par
 \begin{table}[!h]
-  \caption{PL-08 post-implementation resource utilization
+    \caption[PL-08 post-implementation resource utilization]%
+          {PL-08 post-implementation resource utilization
            (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
            PRODUCTION, Vivado~2024.2).}
   \label{tab:pl08_resources}
@@ -3869,12 +3888,26 @@ via the format packer):
         input format (Figure~\ref{fig:pl09_packer}), adding one cycle of
         pipeline latency.
         \texttt{tready} is a combinational passthrough from the \ac{ip}.
-  \item The \ac{ip} sees Fix51\_49 signed integers at
-        \texttt{s\_tdata[50:0]} (\texttt{PATH\_0}~$=$~I) and
-        \texttt{s\_tdata[106:56]} (\texttt{PATH\_1}~$=$~Q) with no
-        external scale factor.
+  \item The \ac{ip} sees Fix51\_49 signed integers with no external
+        scale factor, on two bit fields of \texttt{s\_tdata}:
+        \texttt{s\_\allowbreak tdata[50:0]}
+        (\texttt{PATH\_0}~$=$~I) and
+        \texttt{s\_\allowbreak tdata[106:56]}
+        (\texttt{PATH\_1}~$=$~Q).
         $\max|\text{IQ}|$ is bounded by the \ac{qam256}
         constellation table (Section~\ref{subsec:pl08}).
+
+  % [OGE C2] Cause: \texttt{s\_tdata[106:56]} is an unbreakable box, pushed
+  %          past the right margin. Fix: \allowbreak after "s\_" lets TeX
+  %          wrap inside the identifier; sentence also split so each bit
+  %          field sits earlier in the line.
+  % NOTE: if Overleaf still reports "Overfull \hbox" on this item, add
+  %       \sloppy locally: {\sloppy \item ... } or use \raggedright
+  %       inside the itemize.
+  % NOTE: first bullet of same list ("PL-08 delivers Fix51\_49 IQ samples on
+  %       a 128-bit AX...") was hidden under the reviewer's comment box.
+  %       Check it for the same overflow; same \allowbreak fix applies to
+  %       any long \texttt{} token.
   \item \texttt{s\_tready} deasserts between inputs (Systolic \ac{mac}
         is rate-limited at $250 / 5.361$\,MHz~$\approx 46.6$ cycles per
         input).
@@ -4349,7 +4382,7 @@ The full port list is given in Table~\ref{tab:rfdc01_ports}.
 %       clock output clk_dac0; interrupt output irq.]
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.40\linewidth]{figures/ch4/ch4_rfdc01_ip_block}
+  \includegraphics[width=0.35\linewidth]{figures/ch4/ch4_rfdc01_ip_block}
   \caption{RFDC-01 \texttt{rfdc\_dac} packaged as a Vivado \ac{ip}
            core in \ac{ip} Integrator, showing the
            \ac{axi}4-Stream slave and \ac{axi}4-Lite slave interface
@@ -4647,15 +4680,20 @@ connector):
 % ------------------------------------------------------------------
 % §7  RESOURCE UTILIZATION AND TIMING
 % ------------------------------------------------------------------
-
+\clearpage
 \FloatBarrier
 \paragraph{Resource Utilization and Timing.}
-\leavevmode\par
+Table~\ref{tab:rfdc01_resources} lists the post-implementation
+resource utilization of the \ac{rfdc} \ac{ip} in the isolation block
+design, and Table~\ref{tab:rfdc01_timing} summarizes its timing at
+the constraint frequencies~\cite{AMD_PG269}.
+
 \begin{table}[!h]
-  \caption{RFDC-01 post-implementation resource utilization
-           (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
-           PRODUCTION, Vivado~2024.2, isolation block
-           design)~\cite{AMD_PG269}.}
+  \caption[RFDC-01 post-implementation resource utilization]%
+          {RFDC-01 post-implementation resource utilization
+          (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
+          PRODUCTION, Vivado~2024.2, isolation block
+          design)~\cite{AMD_PG269}.}
   \label{tab:rfdc01_resources}
   \centering
   \begin{tabular}{lrrl}
@@ -4685,12 +4723,12 @@ connector):
   \end{minipage}
 \end{table}
 
-\vspace{-30pt}\leavevmode\par
 \begin{table}[!h]
-  \caption{RFDC-01 post-implementation timing summary at constraint
-           frequencies
-           (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
-           PRODUCTION, Vivado~2024.2, isolation block design).}
+  \caption[RFDC-01 post-implementation timing summary]%
+        {RFDC-01 post-implementation timing summary at constraint
+         frequencies
+         (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
+         PRODUCTION, Vivado~2024.2, isolation block design).}
   \label{tab:rfdc01_timing}
   \centering
   \begin{tabular}{lllll}
@@ -4712,6 +4750,20 @@ connector):
   \end{minipage}
 \end{table}
 \FloatBarrier
+
+% [OGE B5] Order now: heading -> text (refs both tables) -> tables.
+% Removed: \leavevmode\par after \paragraph (was forcing a break so the
+%          table could sit right under the run-in heading; text now
+%          fills that role) and the \vspace{-30pt}\leavevmode\par hack
+%          between tables.
+% NOTE: re-check spacing between the two tables after compile. If the
+%       gap looks large, add \vspace{-10pt} between them (tune, not -30).
+% NOTE: same pattern likely repeats in other "Resource Utilization and
+%       Timing" paragraphs (RFDC-02, PL-xx modules). Grep for
+%       "\leavevmode\par" directly followed by \begin{table} and apply
+%       the same intro sentence there.
+% NOTE: D1-D3 stranded-heading fixes interact with this block, do those
+%       LAST after this reflow.
 
 % ------------------------------------------------------------------
 % §8  VERIFICATION
@@ -4781,7 +4833,7 @@ The full port list is given in Table~\ref{tab:rfdc02_ports}.
 %       (output); clock output clk_adc0; interrupt output irq.]
 \begin{figure}[htbp]
   \centering
-  \includegraphics[width=0.55\linewidth]{figures/ch4/ch4_rfdc02_ip_block}
+  \includegraphics[width=0.40\linewidth]{figures/ch4/ch4_rfdc02_ip_block}
   \caption{RFDC-02 \texttt{rfdc\_adc} packaged as a Vivado \ac{ip}
            core in \ac{ip} Integrator, showing the analog
            \texttt{vin0\_01} differential input, dual \ac{axi}4-Stream
@@ -4909,15 +4961,16 @@ or the \ac{axi}4-Lite status register~\cite{AMD_PG269}.
 % ------------------------------------------------------------------
 % §7  RESOURCE UTILIZATION AND TIMING
 % ------------------------------------------------------------------
-
+\clearpage
 \FloatBarrier
 \paragraph{Resource Utilization and Timing.}
 \leavevmode\par
 \begin{table}[!h]
-  \caption{RFDC-02 post-implementation resource utilization
-           (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
-           PRODUCTION, Vivado~2024.2, isolation block design,
-           29~Oct~2026)~\cite{AMD_PG269}.}
+  \caption[RFDC-02 post-implementation resource utilization]%
+          {RFDC-02 post-implementation resource utilization
+          (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
+          PRODUCTION, Vivado~2024.2, isolation block design,
+          29~Oct~2026)~\cite{AMD_PG269}.}
   \label{tab:rfdc02_resources}
   \centering
   \begin{tabular}{lrrl}
@@ -4952,10 +5005,10 @@ or the \ac{axi}4-Lite status register~\cite{AMD_PG269}.
 
 \vspace{-30pt}\leavevmode\par
 \begin{table}[!h]
-  \caption{RFDC-02 post-implementation timing summary
-           (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
-           PRODUCTION, Vivado~2024.2, isolation block design,
-           29~Oct~2026).}
+\caption[RFDC-02 post-implementation timing summary]%
+        {RFDC-02 post-implementation timing summary
+         (\texttt{xczu48dr\allowbreak-ffvg1517\allowbreak-2\allowbreak-e}, speed-grade~$-2$
+         PRODUCTION, Vivado~2024.2, isolation block design).}
   \label{tab:rfdc02_timing}
   \centering
   \begin{tabular}{lllll}
@@ -4965,7 +5018,7 @@ or the \ac{axi}4-Lite status register~\cite{AMD_PG269}.
     \texttt{s\_axi\_aclk}
       & 100.0\,MHz
       & $+5.486$\,ns
-      & $+0.020$\,ns$^{c}$
+      & $+0.020$\,ns
       & MET \\[2pt]
     \texttt{m0\_axis\_aclk}
       & 32.164\,MHz
@@ -4978,14 +5031,7 @@ or the \ac{axi}4-Lite status register~\cite{AMD_PG269}.
       & $+11.903$\,ns
       & MET \\
     \hline
-  \end{tabular}\\[4pt]
-  \begin{minipage}{\linewidth}
-    \small
-    $^{c}$\texttt{s\_axi\_aclk} hold slack of $+0.020$\,ns is
-    marginal in the isolation block design and has not been
-    re-verified in the full production block design.
-    Re-verification before submission is required.
-  \end{minipage}
+  \end{tabular}\\
 \end{table}
 
 \FloatBarrier

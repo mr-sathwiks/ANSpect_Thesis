@@ -111,8 +111,7 @@ Annex~B of the recommendation specifies the physical layer standard
 adopted in North America, covering the downstream transmission chain
 from \ac{mpegts} input to the modulated \ac{rf} output delivered
 over the \ac{hfc} plant~\cite{ITU_J83,SCTE07}.
-Each stage of the chain is described in
-Sections~\ref{sec:rs_encoding} through~\ref{sec:srrc}.
+Each stage of the chain is described in Table~\ref{tab:j83b_chain_stages}.
 
 \begin{table}[htbp]
   \caption{J.83B Annex~B downstream processing chain stages~\cite{ITU_J83}.}
@@ -232,7 +231,8 @@ into isolated single-symbol errors~\cite{ITU_J83}.
 
 The J.83B interleaver is a Forney convolutional type, operating on
 7-bit symbols that match the \ac{rs} field width~\cite{ITU_J83}.
-The structure consists of $I$ parallel delay branches, indexed
+The structure, shown in Figure~\ref{fig:interleaver}, consists of
+$I$ parallel delay branches, indexed
 $b = 0, 1, \ldots, I-1$, with a commutator that cycles through
 the branches sequentially at the \ac{rs} symbol rate, initialized
 to branch~0 at the start of each \ac{fec} frame~\cite{ITU_J83}.
@@ -267,6 +267,11 @@ The symbol latency of the interleaver is~\cite{ITU_J83}
            Branch~1 is a direct connection with zero delay.}
   \label{fig:interleaver}
 \end{figure}
+
+% [OGE B3] Figure referenced inline ("shown in Figure~\ref{fig:interleaver}")
+%          in the structure sentence, before the figure env. No new paragraph.
+% NOTE: figure now floats after eq. (3.5); [htbp] may push it to next page.
+%       Reference still precedes it in source, which satisfies OGE.
 
 J.83B Level~2 interleaving supports \ac{qam256} modulation with
 variable parameters conveyed by a 4-bit in-band control word
@@ -409,27 +414,6 @@ each~\cite{ITU_J83}.
 The \ac{rs} block and 7-bit symbol boundaries are aligned to the
 end of the \ac{fec} frame~\cite{ITU_J83}.
 
-\begin{table}[htbp]
-  \caption{J.83B Annex~B 256-QAM \ac{fec} frame
-           arithmetic~\cite{ITU_J83}.}
-  \label{tab:fec_frame_arith}
-  \centering
-  \begin{tabular}{lr}
-    \hline
-    Quantity & Value \\
-    \hline
-    RS blocks per frame           & 88 \\
-    Symbols per RS block          & 128 \\
-    Bits per symbol (serialized)  & 7 \\
-    Data bits per frame           & 78{,}848 \\
-    Sync trailer bits             & 40 \\
-    Total bits per frame          & 78{,}888 \\
-    Trellis groups per frame      & 2{,}076 \\
-    Bits per trellis group        & 38 \\
-    \hline
-  \end{tabular}
-\end{table}
-
 \paragraph{Sync trailer format:}
 The 40-bit sync trailer is structured as three fields packed
 \ac{msb}-first, as shown in
@@ -473,6 +457,27 @@ The serialized bit stream, comprising the $78{,}848$ data bits and
 the 40-bit trailer (Table~\ref{tab:fec_frame_arith}), feeds
 directly into the trellis encoder described in
 Section~\ref{sec:trellis}~\cite{ITU_J83}.
+
+\begin{table}[htbp]
+  \caption{J.83B Annex~B 256-QAM \ac{fec} frame
+           arithmetic~\cite{ITU_J83}.}
+  \label{tab:fec_frame_arith}
+  \centering
+  \begin{tabular}{lr}
+    \hline
+    Quantity & Value \\
+    \hline
+    RS blocks per frame           & 88 \\
+    Symbols per RS block          & 128 \\
+    Bits per symbol (serialized)  & 7 \\
+    Data bits per frame           & 78{,}848 \\
+    Sync trailer bits             & 40 \\
+    Total bits per frame          & 78{,}888 \\
+    Trellis groups per frame      & 2{,}076 \\
+    Bits per trellis group        & 38 \\
+    \hline
+  \end{tabular}
+\end{table}
 
 
 % ------------------------------------------------------------

@@ -390,7 +390,7 @@ clocked by a shared sample clock~\cite{AMD_PG269}.
 \paragraph{RF-ADC:}
 Of the eight \ac{rf}-\ac{adc} channels, four are routed to
 board-accessible \ac{sma} connectors on the RFSoC~4x2
-board~\cite{Kovacs2024}.
+board, as shown in Figure~\ref{fig:rfdc_tile_map}~\cite{Kovacs2024}.
 Each accessible channel is a 14-bit converter capable of sampling
 at up to 5\,\ac{gsps}, with an integrated \ac{ddc} block that
 downconverts the \ac{rf} sample stream to a complex \ac{iq} output
@@ -399,7 +399,8 @@ presented to the \ac{pl} as a 32-bit \ac{axi}4-Stream (16-bit I,
 
 \paragraph{RF-DAC:}
 Of the eight \ac{rf}-\ac{dac} channels, two are routed to
-board-accessible \ac{sma} connectors~\cite{Kovacs2024}.
+board-accessible \ac{sma} connectors, as shown in
+Figure~\ref{fig:rfdc_tile_map}~\cite{Kovacs2024}.
 Each accessible channel is a 14-bit converter operating at up to
 9.85\,\ac{gsps}, with an integrated \ac{duc} that accepts a
 32-bit \ac{axi}4-Stream from the \ac{pl} and upconverts to the
@@ -443,6 +444,11 @@ in Table~\ref{tab:rfdc_params}.
     \hline
   \end{tabular}
 \end{table}
+
+% [OGE B1] Figure now referenced 3x before presentation: intro, ADC, DAC.
+% NOTE: if three refs feels heavy, drop the intro sentence and keep ADC + DAC
+%       (first mention must still precede the figure env).
+% NOTE: \clearpage kept; re-check after full reflow for blank-gap.
 
 
 % ------------------------------------------------------------
